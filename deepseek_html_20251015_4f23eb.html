@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor A.A - Asistente Mantenimiento Preventivo</title>
+    
+    <!-- CDNs para GitHub Pages -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        /* TODO: Pega aquí TODO tu código CSS completo */
+        /* Desde :root { hasta el final del CSS } */
+    </style>
+</head>
+<body>
+    <!-- TODO: Pega aquí TODO tu código HTML del body -->
+    <!-- Desde <button class="sidebar-toggle"> hasta </div> -->
+
+    <script>
+        // ===== CONFIGURACIÓN PARA GITHUB PAGES =====
+        
+        // URLs actualizadas para GitHub Pages
+        const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+        const CHARACTERISTICS = {
+            TEMP_DHT: 'beb5483e-36e1-4688-b7f5-ea07361b26a8',
+            HUMIDITY: '1c95d5e3-d8f7-413a-bf3d-7a2e5d7b87f6',
+            TEMP_LM35: '3f59c4a2-8a2e-4b5a-bc7d-5d9e8f1a2b3c',
+            CURRENT: 'd4f0a3b2-8c1e-4e7a-9f8d-6b5e4c3a2b1f',
+            AIR_QUALITY: 'e6f5d4c3-b2a1-4f8e-9c7d-6b5a4e3f2c1a',
+            AIR_PPM: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+        };
+
+        // Función de inicialización mejorada
+        function initialize() {
+            console.log('🚀 Inicializando Monitor A.A en GitHub Pages...');
+            
+            // Verificar compatibilidad con Bluetooth
+            if (!navigator.bluetooth) {
+                showNotification('⚠️ Web Bluetooth no disponible. Usa Chrome/Edge en desktop.', true);
+                startSimulationMode();
+            }
+            
+            initializeTheme();
+            document.getElementById('savedMac').value = getSavedMacAddress();
+            
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            setTimeout(() => {
+                initializeCharts();
+            }, 500);
+            
+            setupEventListeners();
+            
+            // Mostrar información de GitHub Pages
+            console.log('✅ Aplicación ejecutándose en GitHub Pages');
+            showNotification('🌐 Aplicación cargada - Lista para conectar con ESP32');
+        }
+
+        // Función de conexión BLE mejorada
+        async function connectByMac(macAddress = null) {
+            try {
+                showNotification('🔗 Buscando ESP32_Sensor...');
+                
+                if (!navigator.bluetooth) {
+                    showNotification('❌ Bluetooth no disponible en este navegador/contexto', true);
+                    startSimulationMode();
+                    return;
+                }
+
+                // Conexión BLE real
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ name: 'ESP32_Sensor' }],
+                    optionalServices: [SERVICE_UUID]
+                });
+
+                // ... resto del código de conexión BLE igual ...
+                
+            } catch (error) {
+                console.error('Error BLE:', error);
+                handleBLEError(error);
+            }
+        }
+
+        function handleBLEError(error) {
+            if (error.name === 'NotFoundError') {
+                showNotification('❌ ESP32 no encontrado. Verifica:', true);
+                showNotification('1. ESP32 encendido  2. Nombre: "ESP32_Sensor"  3. Bluetooth activado', true);
+                startSimulationMode();
+            } else if (error.name === 'SecurityError') {
+                showNotification('❌ Permisos bloqueados. Usa HTTPS y permite Bluetooth.', true);
+            } else {
+                showNotification('❌ Error: ' + error.message, true);
+                startSimulationMode();
+            }
+        }
+
+        // Función de simulación para cuando no hay BLE
+        function startSimulationMode() {
+            showNotification('🔧 Modo demostración - Conecta ESP32 para datos reales');
+            updateConnectionStatus(true);
+            
+            // Datos de ejemplo realistas
+            const initialData = {
+                tempDHT: 25.5,
+                tempLM35: 24.7,
+                humidity: 65.0,
+                airQuality: 82.0,
+                current: 2.1,
+                airPPM: 120.0
+            };
+            
+            updateSensorDisplays(initialData);
+            
+            // Simular datos en tiempo real
+            setInterval(() => {
+                const newData = {
+                    tempDHT: 25 + (Math.random() * 4 - 2),
+                    tempLM35: 24 + (Math.random() * 4 - 2),
+                    humidity: 65 + (Math.random() * 20 - 10),
+                    airQuality: 82 + (Math.random() * 20 - 10),
+                    current: 2.1 + (Math.random() * 1 - 0.5),
+                    airPPM: 120 + (Math.random() * 80 - 40)
+                };
+                updateSensorDisplays(newData);
+                addDataPoint(newData);
+            }, 3000);
+        }
+
+        // TODO: Pega aquí el RESTO de tu código JavaScript
+        // (showNotification, updateTime, initializeCharts, etc.)
+
+        // INICIAR APLICACIÓN
+        document.addEventListener('DOMContentLoaded', initialize);
+    </script>
+</body>
+</html>
